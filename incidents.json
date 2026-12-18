@@ -1,0 +1,34 @@
+[
+  {
+    "id": "INC-101",
+    "service": "payment-worker",
+    "error": "oom-killer: Killed process 4812 (python) total-vm:1840212kB",
+    "bad_attempt": "Restarting the systemd unit masked the issue for 12 minutes.",
+    "root_cause": "Redis connection pool exhaustion under retry storm.",
+    "fix": "Set max_connections=120, enable jittered backoff, and roll back commit a4f91b."
+  },
+  {
+    "id": "INC-102",
+    "service": "checkout-api",
+    "error": "upstream timed out (110: Connection timed out) while reading response header",
+    "bad_attempt": "Increasing nginx proxy_read_timeout to 120s caused worker starvation.",
+    "root_cause": "Lock contention on PostgreSQL orders table during batch settlement.",
+    "fix": "Add index on settlement_batch_id and cap batch size to 500 rows."
+  },
+  {
+    "id": "INC-103",
+    "service": "auth-gateway",
+    "error": "x509: certificate has expired or is not yet valid",
+    "bad_attempt": "Flushing DNS cache and restarting Envoy pods.",
+    "root_cause": "Cert-manager webhook failed to renew internal mTLS CA.",
+    "fix": "Rotate issuer secret and re-trigger ACME challenge."
+  },
+  {
+    "id": "INC-104",
+    "service": "ingest-daemon",
+    "error": "ENOSPC: no space left on device on /var/log/journal",
+    "bad_attempt": "Deleting old container images only freed 4% inode/block margin.",
+    "root_cause": "Unrotated debug trace dumps from eBPF collector.",
+    "fix": "Vacuum journald to 2G and set SystemMaxUse=2G in journald.conf."
+  }
+]
